@@ -20,6 +20,9 @@ struct Cli {
     command: Commands,
 }
 
+// Positive/Negative flag based on:
+// https://jwodder.github.io/kbits/posts/clap-bool-negate/
+
 #[derive(Subcommand)]
 enum Commands {
     /// Initializes sunset by creating the base path for shims and adding it to the PATH environment variable.
@@ -32,22 +35,34 @@ enum Commands {
     /// Create shim for executable
     Shim {
         /// Name of the shim descriptor to be created
-        #[arg(long, name = "SHIM NAME")]
+        #[arg(long = "shim-name", name = "SHIM NAME")]
         shim_name: Option<String>,
 
         /// Specifies if the shim target is a GUI windows application.
         /// For a GUI application, sunset uses the shimw application that doesn't require a terminal.
-        #[arg(long, action=ArgAction::SetTrue)]
-        win: Option<bool>,
+        #[arg(long = "gui", action = ArgAction::SetTrue, overrides_with = "_no_gui")]
+        gui: Option<bool>,
+
+        /// Opposite of --no-gui. i.e. console application. (default)
+        #[arg(long = "no-gui", action = ArgAction::SetFalse)]
+        _no_gui: Option<bool>,
 
         /// Specifies if the shim target should not create a terminal window.
         /// Use with --win if the application launches a terminal window along its GUI.
-        #[arg(long, action=ArgAction::SetTrue)]
+        #[arg(long = "hidden", action = ArgAction::SetTrue, overrides_with = "_no_hidden")]
         hidden: Option<bool>,
 
+        /// Opposite of --hidden (default)
+        #[arg(long = "no-hidden", action = ArgAction::SetFalse)]
+        _no_hidden: Option<bool>,
+
+        /// Wait for the termination of the target application (default).
+        #[arg(long = "wait", action = ArgAction::SetTrue)]
+        _no_wait: Option<bool>,
+
         /// Does not wait for the termination of the target application.
-        #[arg(long, action=ArgAction::SetFalse)]
-        no_wait: Option<bool>,
+        #[arg(long = "no-wait", action = ArgAction::SetFalse, overrides_with = "_no_wait")]
+        wait: Option<bool>,
 
         /// Path of the target application
         #[arg(value_parser)]
@@ -101,12 +116,15 @@ fn main() {
         Commands::Init { shims_path } => shim_init(shims_path),
         Commands::Shim {
             shim_name,
-            win,
+            gui,
+            _no_gui,
             hidden,
-            no_wait,
+            _no_hidden,
+            wait,
+            _no_wait,
             path: target_path,
             args,
-        } => shimmer::shim(target_path, args, shim_name, win, hidden, no_wait),
+        } => shimmer::shim(target_path, args, shim_name, gui, hidden, wait),
         Commands::Path { shim_name } => shimmer::shim_path(shim_name),
         Commands::Info { shim_name } => shimmer::shim_info(shim_name),
         Commands::Remove { shim_name } => shimmer::shim_remove(shim_name),
@@ -210,7 +228,7 @@ fn shim_upgrade(shim_name: &Option<String>) {
     }
 
     let config = shim::read_config(shim_path.as_path()).expect("Error reading file");
-    let shim_exe = shimmer::get_shim_exe(&sunset_dir, &config.win);
+    let shim_exe = shimmer::get_shim_exe(&sunset_dir, &config.gui);
 
     println!("Upgrading {:?} with {:?}", shimmed_exe_path, shim_exe);
 
@@ -238,7 +256,7 @@ fn shim_upgrade_all() {
         println!("Upgrading shim {:?}", shim_path);
 
         let config = shim::read_config(shim_path.as_path()).expect("Error reading file");
-        let shim_exe = shimmer::get_shim_exe(&sunset_dir, &config.win);
+        let shim_exe = shimmer::get_shim_exe(&sunset_dir, &config.gui);
 
         println!("Upgrading {:?} with {:?}", shimmed_exe_path, shim_exe);
 

@@ -6,15 +6,16 @@ use std::{path, process};
 
 use pathsearch::find_executable_in_path;
 
+use crate::{GUI_DEFAULT, HIDDEN_DEFAULT, WAIT_DEFAULT};
 use toml;
 
 pub fn shim(
     target_path: &String,
     args: &Vec<String>,
     shim_name: &Option<String>,
-    win: &Option<bool>,
+    gui: &Option<bool>,
     hidden: &Option<bool>,
-    no_wait: &Option<bool>,
+    wait: &Option<bool>,
 ) {
     let target_pathbuf = PathBuf::from(target_path);
 
@@ -59,7 +60,7 @@ pub fn shim(
 
     let sunset_dir = get_sunset_dir();
     let shims_dir = get_shims_dir();
-    let shim_exe = get_shim_exe(&sunset_dir, win.as_ref().unwrap());
+    let shim_exe = get_shim_exe(&sunset_dir, gui.as_ref().unwrap());
     let shimfile_path = get_shimfile(&shims_dir, &shim_fullname);
     let shimmed_exe_path = get_shimmed_exe(&shims_dir, &shim_fullname);
 
@@ -77,16 +78,16 @@ pub fn shim(
     shimfile_content.insert(String::from("path"), path_value);
     shimfile_content.insert(String::from("args"), toml::Value::from(argsvec));
 
-    if win.unwrap() {
-        shimfile_content.insert(String::from("win"), toml::Value::from(win.unwrap()));
+    if gui.unwrap() != GUI_DEFAULT {
+        shimfile_content.insert(String::from("gui"), toml::Value::from(gui.unwrap()));
     }
 
-    if hidden.unwrap() {
+    if hidden.unwrap() != HIDDEN_DEFAULT {
         shimfile_content.insert(String::from("hidden"), toml::Value::from(hidden.unwrap()));
     }
 
-    if no_wait.unwrap() {
-        shimfile_content.insert(String::from("no_wait"), toml::Value::from(no_wait.unwrap()));
+    if wait.unwrap() != WAIT_DEFAULT {
+        shimfile_content.insert(String::from("wait"), toml::Value::from(wait.unwrap()));
     }
 
     let toml_content = match toml::to_string(&shimfile_content) {

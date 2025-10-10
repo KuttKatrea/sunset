@@ -1,3 +1,4 @@
+use crate::{GUI_DEFAULT, HIDDEN_DEFAULT, WAIT_DEFAULT};
 use once_cell::sync::Lazy;
 use regex::{Captures, Regex};
 use std::env;
@@ -29,7 +30,7 @@ pub struct ShimConfig {
     pub path: String,
     pub args: Vec<String>,
     pub env: Vec<ShimConfigEnvActionItem>,
-    pub win: bool,
+    pub gui: bool,
     pub hidden: bool,
     pub wait: bool,
     pub env_expand_path: bool,
@@ -112,21 +113,21 @@ pub fn read_config(path: &Path) -> std::io::Result<ShimConfig> {
             .collect(),
     };
 
-    let win = value
-        .get("win")
-        .unwrap_or(&Boolean(false))
+    let gui = value
+        .get("gui")
+        .unwrap_or(&Boolean(GUI_DEFAULT))
         .as_bool()
         .unwrap();
 
     let hidden = value
         .get("hidden")
-        .unwrap_or(&Boolean(false))
+        .unwrap_or(&Boolean(HIDDEN_DEFAULT))
         .as_bool()
         .unwrap();
 
     let wait = value
         .get("wait")
-        .unwrap_or(&Boolean(true))
+        .unwrap_or(&Boolean(WAIT_DEFAULT))
         .as_bool()
         .unwrap();
 
@@ -146,7 +147,7 @@ pub fn read_config(path: &Path) -> std::io::Result<ShimConfig> {
         path,
         args,
         env,
-        win,
+        gui,
         hidden,
         wait,
         env_expand_path,
