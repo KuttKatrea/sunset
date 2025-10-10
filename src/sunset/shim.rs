@@ -186,6 +186,9 @@ pub fn main() {
         .expect(format!("Error reading file: {}", shim_path.display()).as_str());
 
     // dbg!(&config);
+    unsafe {
+        env::set_var("SUNSET_PWD", env::current_dir().unwrap());
+    }
 
     let path: String = if config.env_expand_path {
         env_expand(&config.path)
