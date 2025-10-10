@@ -1,0 +1,8 @@
+[tools]
+rust = "1.90.0"
+
+[tasks]
+build = "cargo build"
+install = "cargo install --path ."
+format = "cargo fmt"
+fix = "cargo fix"
