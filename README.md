@@ -56,7 +56,7 @@ exec /opt/myapp/bin/myapp --some-parameter "$@"
 
 ### Windows alternatives
 
-If we are working in a Windows environment, under similar circunstances where we have an application files extracted in a directory (e.g. `C:\Apps\myapp\` with the executable actually being `C:\Apps\myapp\myapp.exe`), and we want myapp.exe to be able to be invoked in any other program, we can try the same options than in *unix:
+If we are working in a Windows environment, under similar circumstances where we have an application files extracted in a directory (e.g. `C:\Apps\myapp\` with the executable actually being `C:\Apps\myapp\myapp.exe`), and we want myapp.exe to be able to be invoked in any other program, we can try the same options than in *unix:
 
 - Add the the `C:\Apps\myapp\` directory to the `PATH`
 
@@ -74,7 +74,7 @@ If we are working in a Windows environment, under similar circunstances where we
 	mklink C:\bin\myapp C:\Apps\myapp\myapp.exe
 	```
 
-	The donside of this alternative, is the same as the second alternative in *nix: if the application tries to load resources from the directory the application is in, it may try to load them from `C:\bin` instead of `C:\Apps\myapp\`. In Windows this is more common than in *nix. Also, In Windows you need Administrator rights to be able to create symbolic links.
+	The downside of this alternative, is the same as the second alternative in *nix: if the application tries to load resources from the directory the application is in, it may try to load them from `C:\bin` instead of `C:\Apps\myapp\`. In Windows this is more common than in *nix. Also, In Windows you need Administrator rights to be able to create symbolic links.
 
 - Create a launcher script.
 	
