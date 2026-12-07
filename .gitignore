@@ -1,3 +1,7 @@
-.idea/
-*.iml
-/target
+/*
+!/src
+/.gitignore
+/README.md
+/Cargo.toml
+/Cargo.lock
+/mise.toml

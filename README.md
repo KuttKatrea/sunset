@@ -297,6 +297,68 @@ Additional arguments after the target path become the predefined `args`:
 ```bat
 sunset shim --shim-name myapp-fast C:\Apps\myapp\myapp.exe --fast --cache
 ```
+### Windows vs Console applications
+
+**Windows vs Console applications**
+
+Windows executables declare a subsystem that influences how they interact with a
+console. A **console application** normally attaches to the caller's console or
+gets a new one; a **Windows application** does not automatically get a console.
+Either kind can still display windows or use standard streams.
+
+Sunset provides two shim engines:
+
+- `shim.exe` is a console application and is the default. Use it for
+  command-line tools that need terminal input or output.
+- `shimw.exe` is a Windows application. Use `--gui` when creating a shim for a
+  desktop application to avoid a console window for the shim itself.
+
+The shim's subsystem does not change the target's subsystem. For example, a
+console target launched by a GUI shim may still create a console. The separate
+`--hidden` option launches the target with `CREATE_NO_WINDOW` and disconnects
+its standard input, output, and error; it does not hide a GUI application's
+windows. See the following section for details on `--gui`, `--hidden`, and
+`--wait`.
+
+### When to use `--gui`, `--hidden`, and `--wait`
+
+These three flags are independent switches; combine them to match how the target
+program behaves. Each one defaults to the *console* behavior, so you only pass a
+flag when you want to deviate.
+
+- `--gui` — target is a **Windows GUI application** (it draws on the desktop and
+  has no command-line interface you interact with). Sunset links the shim to the
+  windows-subsystem engine (`shimw.exe`), which has no console window of its own,
+  instead of the console engine (`shim.exe`). Use `--gui` for any program that is
+  *not* meant to run inside a terminal. Use `--no-gui` (the default) for
+  console/CLI tools.
+
+- `--hidden` (with `CREATE_NO_WINDOW` and null stdin/stdout/stderr) — the
+  program should **start without popping up a console window**. Use it together
+  with `--gui` when a GUI tool would otherwise also flash a terminal window on
+  launch, or when the program is meant to run in the background. Use
+  `--no-hidden` (the default) when you *want* the console window (typical for
+  CLI tools you run from a terminal).
+
+- `--wait` — **wait for the child to finish and propagate its exit code** to
+  your own caller. This is the default: keep it for anything whose success or
+  failure you need to observe (scripts, other programs that call the shim). Use
+  `--no-wait` to *fire and forget*: the shim returns immediately with exit code
+  0 and lets the target keep running on its own (e.g. a long-lived daemon or a
+  GUI app you don't care about waiting for).
+
+Quick guide:
+
+|                      Target kind                      |           Flags            |           Equivalence            |
+| ----------------------------------------------------- | -------------------------- | -------------------------------- |
+| CLI tool run from a terminal                          | None                       | `--no-gui --no-hidden --wait`    |
+|                                                       | `--no-wait`                | `--no-gui --no-hidden --no-wait` |
+|                                                       | `--hidden`                 | `--no-gui --hidden --wait`       |
+|                                                       | `--hidden --no-wait`       | `--no-gui --hidden --no-wait`    |
+| GUI app called from a script that needs its exit code | `--gui`                    | `--gui --no-hidden --wait`       |
+|                                                       | `--gui --no-wait`          | `--gui --no-hidden --no-wait`    |
+|                                                       | `--gui --hidden --wait`    | `--gui --hidden --wait`          |
+| Background/daemon process you don't wait for          | `--gui --hidden --no-wait` | `--gui --hidden --no-wait`       |
 
 ### Commands
 
