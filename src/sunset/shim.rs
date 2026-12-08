@@ -1,4 +1,5 @@
 use crate::{GUI_DEFAULT, HIDDEN_DEFAULT, WAIT_DEFAULT};
+
 use once_cell::sync::Lazy;
 use regex::{Captures, Regex};
 use std::env;
@@ -246,23 +247,28 @@ pub fn main() {
             .stdout(Stdio::null())
             .stderr(Stdio::null());
     }
-
-    let mut child = cmd
-        .spawn()
-        .expect(format!("sunset: Failed to execute command {}", path).as_str());
-
+    
     if !config.wait {
-        process::exit(0);
+        cmd.spawn()
+            .expect(format!("sunset: Failed to execute command {}", path).as_str());
+
+        if !config.wait {
+            process::exit(0);
+        }
+
+        return;
     }
 
-    let exit_code = match child.try_wait() {
-        Ok(Some(status)) => status.code().unwrap(),
-        Ok(None) => {
-            let res = child.wait();
-            res.unwrap().code().unwrap()
-        }
-        Err(_e) => -1,
-    };
+    ctrlc::set_handler(move || {
+        // Do nothing.
+        // We may need to capture multiple Ctrl-C to kill the underlying application, or maybe use a
+        // configuration to decide if the main application should catch it and finish.
+    })
+    .expect("Error setting Ctrl-C handler");
+
+    let status = cmd.status().unwrap();
+
+    let exit_code = status.code().unwrap();
 
     process::exit(exit_code);
 }
