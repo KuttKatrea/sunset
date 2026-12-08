@@ -228,11 +228,29 @@ passing their own arguments and the predefined ones are simply applied first.
 
 ## Installation
 
-Extract the executables `sunset.exe`, `shim.exe` and `shimw.exe` to a directory
-that's convenient for you (not necessarily on the `PATH`). `sunset.exe` finds
-`shim.exe`/`shimw.exe` by looking in **its own directory**, so keep the three
-together. The runtime engines are statically linked and carry no external
-runtime dependencies.
+### Prebuilt releases
+
+Download the Windows `.zip` archive for your architecture from [GitHub Releases](https://github.com/KuttKatrea/sunset/releases) (`sunset-<version>-x86_64-pc-windows-msvc.zip` or `sunset-<version>-aarch64-pc-windows-msvc.zip`) and extract `sunset.exe`, `shim.exe` and `shimw.exe` to a directory that's convenient for you (not necessarily on the `PATH`). `sunset.exe` finds `shim.exe`/`shimw.exe` by looking in **its own directory**, so keep the three together. The binaries are built with a statically linked C runtime (`+crt-static`) and carry no external runtime dependencies.
+
+#### Using `mise`
+
+[`mise`](https://mise.jdx.dev/) can install the release archive directly via its GitHub backend, keeping all three executables together in the same directory:
+
+```sh
+mise use -g github:KuttKatrea/sunset
+```
+
+#### Using `bin`
+
+[`bin`](https://github.com/marcosnils/bin) installs a single executable per command, so install all three executables from the release zip into the same directory (replace `x86_64` with `aarch64` on Windows ARM64):
+
+```sh
+bin install https://github.com/KuttKatrea/sunset C:\path\to\sunset\sunset.exe -n "*x86_64-pc-windows-msvc.zip/sunset.exe"
+bin install https://github.com/KuttKatrea/sunset C:\path\to\sunset\shim.exe -n "*x86_64-pc-windows-msvc.zip/shim.exe"
+bin install https://github.com/KuttKatrea/sunset C:\path\to\sunset\shimw.exe -n "*x86_64-pc-windows-msvc.zip/shimw.exe"
+```
+
+### Initializing your environment
 
 Execute `sunset init` to configure your environment.
 

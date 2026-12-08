@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-pc-windows-msvc
+          - aarch64-pc-windows-msvc
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Run tests
+        if: matrix.target == 'x86_64-pc-windows-msvc'
+        run: cargo test --locked --target ${{ matrix.target }}
+
+      - name: Build release binaries
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Package binaries as zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $targetDir = "target/${{ matrix.target }}/release"
+          $zipPath = "dist/sunset-${{ matrix.target }}.zip"
+          Compress-Archive -Path `
+            "$targetDir/sunset.exe", `
+            "$targetDir/shim.exe", `
+            "$targetDir/shimw.exe" `
+            -DestinationPath $zipPath -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sunset-${{ matrix.target }}
+          path: dist/sunset-${{ matrix.target }}.zip
+          if-no-files-found: error
